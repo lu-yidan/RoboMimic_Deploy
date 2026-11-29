@@ -92,8 +92,9 @@ class SuperCoorDex(FSMState):
         self.tactile_free = bool(self.cfg.get("tactile_free", self.meta.get("tactile_free", True)))
         self.max_body_slew_rad = float(self.cfg.get("max_body_slew_rad", 0.35))
         self.max_tilt_deg = float(self.cfg.get("max_tilt_deg", 38.0))
-        self.stage_approach_dist = float(self.cfg.get("stage_approach_dist", 0.65))
+        self.stage_approach_dist = float(self.cfg.get("stage_approach_dist", 0.60))
         self.stage_lift_thresh = float(self.cfg.get("stage_lift_thresh", 0.10))
+        self.stage_hand_prep_z_offset = float(self.cfg.get("stage_hand_prep_z_offset", 0.16))
 
         self.target_table_pos_w = np.array(self.cfg.get("target_table_pos_w", [-1.5, 0.0, 0.635]), dtype=np.float32)
         self.target_region_pos_w = np.array(self.cfg.get("target_region_pos_w", [-1.3, 0.0, 0.65]), dtype=np.float32)
@@ -164,9 +165,12 @@ class SuperCoorDex(FSMState):
     def _update_stage(self) -> None:
         p_r = np.asarray(self.state_cmd.pelvis_pos_w, dtype=np.float32)
         p_o = np.asarray(self.state_cmd.obj_pos_w, dtype=np.float32)
+        p_palm = np.asarray(self.state_cmd.palm_pos_w, dtype=np.float32)
         dist_xy = float(np.linalg.norm(p_r[:2] - p_o[:2]))
         lift = float(p_o[2] - self.obj_init_z)
-        if self.stage_id == 0 and dist_xy < self.stage_approach_dist:
+        hand_z_ok = float(p_palm[2]) <= (self.obj_init_z + self.stage_hand_prep_z_offset)
+        hand_open = float(np.mean(np.abs(np.asarray(self.state_cmd.rhand_q, dtype=np.float32) - self.default_q_rhand) < 0.5)) >= 0.5
+        if self.stage_id == 0 and dist_xy < self.stage_approach_dist and hand_z_ok and hand_open:
             self.stage_id = 1
         if self.stage_id == 1 and lift > self.stage_lift_thresh:
             self.stage_id = 2

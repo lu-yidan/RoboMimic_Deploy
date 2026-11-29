@@ -74,3 +74,5 @@ recordings/*.mp4
 !policy/smp_recovery/model/smp_m2_9999_93d.onnx
 !policy/smp_recovery/model/smp_a6_no_alpha_9999_93d.onnx
 !policy/supercoordex/model/supercoordex_walkpickturn_v5.onnx
+!policy/supercoordex/model/supercoordex_walkpickturn_s2r_1200.onnx
+!policy/supercoordex/model/supercoordex_walkpickturn_stage3_1200.onnx

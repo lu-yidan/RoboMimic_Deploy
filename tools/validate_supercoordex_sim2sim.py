@@ -232,9 +232,15 @@ def run_episode(
     alive_steps = 0
     max_stage = 0
     max_ctrl = 0.0
+    turn_entry_yaw: float | None = None
+    max_turn_deg = 0.0
+
+    def _cur_yaw() -> float:
+        R_p = d.xmat[pelvis_id].reshape(3, 3)
+        return float(np.arctan2(R_p[1, 0], R_p[0, 0]))
 
     def step_once(step_idx: int) -> bool:
-        nonlocal max_lift_cm, alive_steps, max_stage, max_ctrl
+        nonlocal max_lift_cm, alive_steps, max_stage, max_ctrl, turn_entry_yaw, max_turn_deg
         sync_state()
         t0 = time.perf_counter()
         policy.run()
@@ -252,6 +258,12 @@ def run_episode(
         lift_cm = float((d.xpos[cube_id][2] - (0.675 + table_dz)) * 100.0)
         max_lift_cm = max(max_lift_cm, lift_cm)
         max_stage = max(max_stage, int(policy.stage_id))
+        if policy.stage_id >= 2:
+            if turn_entry_yaw is None:
+                turn_entry_yaw = _cur_yaw()
+            dyaw = _cur_yaw() - turn_entry_yaw
+            dyaw = float(np.arctan2(np.sin(dyaw), np.cos(dyaw)))
+            max_turn_deg = max(max_turn_deg, abs(float(np.degrees(dyaw))))
         alive_steps = step_idx + 1
         pelvis_z = float(d.xpos[pelvis_id][2])
         return (pelvis_z > 0.45) and (not policy.tilt_triggered)
@@ -279,6 +291,7 @@ def run_episode(
         "alive_steps": alive_steps,
         "total_steps": steps,
         "max_lift_cm": round(max_lift_cm, 1),
+        "max_turn_deg": round(max_turn_deg, 1),
         "max_stage": max_stage,
         "onnx_mean_ms": round(float(np.mean(infer_ms)), 3),
         "onnx_p95_ms": round(float(np.percentile(infer_ms, 95)), 3),
@@ -314,7 +327,7 @@ def main() -> None:
         res = run_episode(args.mjcf, args.onnx, ms, fs, dz, dl, tf, args.steps, args.viewer)
         print(
             f"{name:32s} | alive={res['alive_steps']:3d}/{res['total_steps']} "
-            f"| lift={res['max_lift_cm']:5.1f}cm | stage={res['max_stage']} "
+            f"| lift={res['max_lift_cm']:5.1f}cm | turn={res['max_turn_deg']:5.1f}deg | stage={res['max_stage']} "
             f"| ONNX={res['onnx_mean_ms']:.2f}ms (p95 {res['onnx_p95_ms']:.2f}ms) | max_tau={res['max_torque_nm']:.1f}Nm"
         )
 

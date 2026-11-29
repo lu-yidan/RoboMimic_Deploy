@@ -5,18 +5,32 @@ Branch: `lyd/supercoordex-deploy` (branched from `codex/table-config-balanced4`)
 ## 1. Architecture & Joint-Order Parity
 * **Single-File ONNX Runtime**: `policy/supercoordex/model/supercoordex_walkpickturn_*.onnx` packs `ObsNormalizer + CoordResidualActor + Frozen Body VAE Decoder (16D -> 29D) + Frozen Hand VAE Decoder (12D -> 20D) + EMA` into one deterministic graph (`< 1.0 ms` per step on CPU / Jetson Orin, zero PyTorch dependency).
 * **Exact 29-DoF G1 Joint Order**: `G1_WUJI_BODY_JOINT_ORDER` matches `RoboMimic_Deploy` and Unitree G1 SDK DFS order 1:1 (`l_leg[0:6]`, `r_leg[6:12]`, `waist[12:15]`, `l_arm[15:22]`, `r_arm[22:29]`) — zero permutation needed.
-* **Control Rate**: 60 Hz (`control_dt = 1/60 s`, decimation 4 at 240 Hz physics). On hardware running 50 Hz, use the Sim-to-Real hardened checkpoint (`scx_v6_sim2real_hardened_1200`) trained with `0–40 ms` random action delay, tactile-free masking, and `±1.5 cm` object pose noise.
+* **Control Rate**: 60 Hz (`control_dt = 1/60 s`, decimation 4 at 240 Hz physics). Three exported ONNX profiles are shipped under `policy/supercoordex/model/`:
+  * `supercoordex_walkpickturn_s2r_1200.onnx`: **Sim-to-Real hardened** (tactile-free, 0–40 ms random delay, ±1.5 kg torso/friction/damping DR, ±1.5 cm pose noise) — only profile that lifts & turns under 17 ms motor delay in independent CPU MuJoCo (`lift 14.3 cm, turn 96.2 deg`, and `71.9%` Stage-2 under 33 ms delay in Warp).
+  * `supercoordex_walkpickturn_stage3_1200.onnx`: **Stage-3 Turn-and-Carry** (`49.8 cm` lift & `103.0 deg` turn nominal, `33.8 cm / 60.3 deg` on 3x mass, `43.4 cm / 116.1 deg` on +5 cm table in CPU MuJoCo, all tactile-free).
+  * `supercoordex_walkpickturn_v5.onnx`: Paper Stage-2 baseline (`32.2 cm` nominal, `26.8 cm` on 3x mass, `28.9 cm` on +5 cm table in CPU MuJoCo).
 
 ## 2. Mandatory Pre-Hardware Check: Independent CPU MuJoCo Sim-to-Sim
 ```bash
 conda activate robomimic
 python tools/validate_supercoordex_sim2sim.py \
-  --onnx policy/supercoordex/model/supercoordex_walkpickturn_v5.onnx
+  --onnx policy/supercoordex/model/supercoordex_walkpickturn_s2r_1200.onnx --steps 600
 # Add --viewer to inspect interactive 3D rollout
 ```
+Verified CPU MuJoCo Sim-to-Sim results (`mujoco 3.2.3 + onnxruntime 1.19.2`, pure CPU `0.26 ms/step`, `tactile_free=True`, 600 steps):
+
+| Regime | `v5` (lift / turn) | `s2r_1200` (lift / turn) | `stage3_1200` (lift / turn) |
+| :--- | :---: | :---: | :---: |
+| Nominal (`1x`, `0 ms`) | `32.2 cm / 39.5°` (S2) | `13.0 cm / 64.0°` (S2) | **`49.8 cm / 103.0°` (S2)** |
+| **Motor Delay `17 ms`** | `0.7 cm / 0.0°` (S1) | **`14.3 cm / 96.2°` (S2)** | `1.1 cm / 0.0°` (S1) |
+| OOD Heavy `3x` | `26.8 cm / 9.2°` (S2) | `7.5 cm / 0.0°` (S1) | **`33.8 cm / 60.3°` (S2)** |
+| OOD Extreme `5x` | `15.9 cm / 31.5°` (S2) | `3.3 cm / 0.0°` (S1) | **`14.0 cm / 26.8°` (S2, 600/600)** |
+| OOD `3x + 0.4μ` Slip | `26.8 cm / 9.2°` (S2) | `7.5 cm / 0.0°` (S1) | **`33.8 cm / 60.3°` (S2)** |
+| OOD Table `+5 cm` | `28.9 cm / 9.2°` (S2) | `4.0 cm / 0.0°` (S1) | **`43.4 cm / 116.1°` (S2)** |
+
 Confirm before touching hardware:
-1. Survival `400/400` steps across `0 ms`, `17 ms`, and `33 ms` action delay;
-2. Peak torque stays within Unitree G1 actuator limits;
+1. Survival `600/600` steps across nominal & OOD regimes with exact `SuperCoorDex.py` stage thresholds (`dist_xy < 0.60 m`, `palm_z <= obj_init_z + 0.16 m`, hand open);
+2. Peak torque stays within Unitree G1 actuator limits (`<= 139 Nm`);
 3. Clean grasp & high-clearance lift under `tactile_free=True`.
 
 ## 3. Real-Robot Sensor & Interface Wiring

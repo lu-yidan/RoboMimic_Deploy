@@ -43,6 +43,18 @@ class StateAndCmd:
         # manual ball Y-bias (metres, + = pelvis +Y = left)
         # Adjusted by L2+right/left in policy_runtime / deploy_mujoco.
         self.ball_y_bias = 0.0
+        # Optional 20-DoF Wuji right dexterous hand & object/table poses for SuperCoorDex
+        self.rhand_q = np.zeros(20, dtype=np.float32)
+        self.rhand_dq = np.zeros(20, dtype=np.float32)
+        self.palm_pos_w = np.zeros(3, dtype=np.float32)
+        self.palm_quat_w = np.array([1.0, 0.0, 0.0, 0.0], dtype=np.float32)
+        self.palm_lin_vel_w = np.zeros(3, dtype=np.float32)
+        self.palm_ang_vel_w = np.zeros(3, dtype=np.float32)
+        self.obj_pos_w = np.array([1.3, 0.0, 0.675], dtype=np.float32)
+        self.obj_quat_w = np.array([1.0, 0.0, 0.0, 0.0], dtype=np.float32)
+        self.table_pos_w = np.array([1.5, 0.0, 0.635], dtype=np.float32)
+        self.table_quat_w = np.array([1.0, 0.0, 0.0, 0.0], dtype=np.float32)
+        self.fingertip_forces = np.zeros(15, dtype=np.float32)
         # joy cmd
         self.vel_cmd = np.zeros(3)
         self.skill_cmd = FSMCommand.INVALID
@@ -66,6 +78,9 @@ class PolicyOutput:
         self._actions = np.zeros(num_joints, dtype=np.float32)
         self._kps     = np.zeros(num_joints, dtype=np.float32)
         self._kds     = np.zeros(num_joints, dtype=np.float32)
+        self.rhand_actions = np.zeros(20, dtype=np.float32)
+        self.rhand_kps = np.full(20, 5.0, dtype=np.float32)
+        self.rhand_kds = np.full(20, 0.15, dtype=np.float32)
         self.ghost_qpos = None   # np.ndarray (7+n_joints,) or None
         self.debug_target_pos_b = np.zeros(3, dtype=np.float32)
         self.debug_target_source = np.array([0.0], dtype=np.float32)

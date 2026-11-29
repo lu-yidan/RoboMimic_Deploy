@@ -8,6 +8,7 @@ from policy.beyondmimic_mj.BeyondMimicMJ import BeyondMimicMJ
 from policy.robonaldo.FreeKick import FreeKick
 from policy.amp.Amp import Amp
 from policy.smp_recovery.SmpRecovery import SmpRecovery
+from policy.supercoordex.SuperCoorDex import SuperCoorDex
 from FSM.FSMState import *
 import time
 from common.ctrlcomp import *
@@ -44,6 +45,7 @@ class FSM:
         self.freekick_policy = FreeKick(state_cmd, policy_output)
         self.amp_policy = Amp(state_cmd, policy_output)
         self.smp_recovery_policy = SmpRecovery(state_cmd, policy_output)
+        self.supercoordex_policy = SuperCoorDex(state_cmd, policy_output)
 
         print("initalized all policies!!!")
         
@@ -119,6 +121,8 @@ class FSM:
             self.cur_policy = self.smp_recovery_policy
         elif((policy_name == FSMStateName.SKILL_PINOCCHIO_1_6_MJ)):
             self.cur_policy = self.pinocchio_1_6_mj_policy
+        elif((policy_name == FSMStateName.SKILL_SUPERCOORDEX)):
+            self.cur_policy = self.supercoordex_policy
         else:
             pass
             

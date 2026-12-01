@@ -19,14 +19,16 @@ python tools/validate_supercoordex_sim2sim.py \
 ```
 Verified CPU MuJoCo Sim-to-Sim results (`mujoco 3.2.3 + onnxruntime 1.19.2`, pure CPU `0.26 ms/step`, `tactile_free=True`, 600 steps):
 
-| Regime | `v5` (lift / turn) | `s2r_1200` (lift / turn) | `stage3_1200` (lift / turn) |
+| Regime | `v5` (lift / turn) | `s2r_1200` (lift / turn) | `stage3_v3_1200` (lift / turn) |
 | :--- | :---: | :---: | :---: |
-| Nominal (`1x`, `0 ms`) | `32.2 cm / 39.5°` (S2) | `13.0 cm / 64.0°` (S2) | **`49.8 cm / 103.0°` (S2)** |
-| **Motor Delay `17 ms`** | `0.7 cm / 0.0°` (S1) | **`14.3 cm / 96.2°` (S2)** | `1.1 cm / 0.0°` (S1) |
-| OOD Heavy `3x` | `26.8 cm / 9.2°` (S2) | `7.5 cm / 0.0°` (S1) | **`33.8 cm / 60.3°` (S2)** |
-| OOD Extreme `5x` | `15.9 cm / 31.5°` (S2) | `3.3 cm / 0.0°` (S1) | **`14.0 cm / 26.8°` (S2, 600/600)** |
-| OOD `3x + 0.4μ` Slip | `26.8 cm / 9.2°` (S2) | `7.5 cm / 0.0°` (S1) | **`33.8 cm / 60.3°` (S2)** |
-| OOD Table `+5 cm` | `28.9 cm / 9.2°` (S2) | `4.0 cm / 0.0°` (S1) | **`43.4 cm / 116.1°` (S2)** |
+| Nominal (`1x`, `0 ms`) | `32.2 cm / 39.5°` (S2) | `13.0 cm / 64.0°` (S2) | **`58.7 cm / 93.1°` (S2, 600/600)** |
+| **Motor Delay `17 ms`** | `0.7 cm / 0.0°` (S1) | **`14.3 cm / 96.2°` (S2)** | `0.9 cm / 0.0°` (S1) |
+| OOD Heavy `3x` | `26.8 cm / 9.2°` (S2) | `7.5 cm / 0.0°` (S1) | **`31.9 cm / 71.3°` (S2, 600/600)** |
+| OOD Extreme `5x` | `15.9 cm / 31.5°` (S2) | `3.3 cm / 0.0°` (S1) | **`19.1 cm / 179.9°` (S2, 600/600)** |
+| OOD `3x + 0.4μ` Slip | `26.8 cm / 9.2°` (S2) | `7.5 cm / 0.0°` (S1) | **`31.9 cm / 71.3°` (S2, 600/600)** |
+| OOD Table `+5 cm` | `28.9 cm / 9.2°` (S2) | `4.0 cm / 0.0°` (S1) | **`61.4 cm / 99.1°` (S2)** |
+
+> Note: `s2r_v3_1200` achieved `100.0%` S2 (`35.7 cm`) @ 17 ms & `95.3%` S2 (`32.5 cm`) @ 33 ms under latent-space delay in GPU Warp, motivating our `v7` true 49D actuator-target delay hardening.
 
 Confirm before touching hardware:
 1. Survival `600/600` steps across nominal & OOD regimes with exact `SuperCoorDex.py` stage thresholds (`dist_xy < 0.60 m`, `palm_z <= obj_init_z + 0.16 m`, hand open);

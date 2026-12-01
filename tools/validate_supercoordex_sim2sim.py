@@ -38,6 +38,7 @@ def build_walkpickturn_cpu_model(
     obj_shape: str = "box",
     obj_size: tuple[float, float, float] = (0.02, 0.02, 0.02),
     obj_rgba: tuple[float, float, float, float] = (0.85, 0.25, 0.20, 1.0),
+    add_target_table: bool = False,
 ) -> mujoco.MjModel:
     """Attach floor, static source table, dynamic 4cm cube, and exact implicit position actuators via MjSpec."""
     try:
@@ -64,6 +65,15 @@ def build_walkpickturn_cpu_model(
         rgba=(0.65, 0.50, 0.35, 1.0),
         friction=(1.0, 0.005, 0.0001),
     )
+    if add_target_table:
+        ttbl = spec.worldbody.add_body(name="target_table", pos=(-0.45, 0.0, 0.635 + table_dz))
+        ttbl.add_geom(
+            name="target_table_geom",
+            type=mujoco.mjtGeom.mjGEOM_BOX,
+            size=(0.30, 0.40, 0.02),
+            rgba=(0.24, 0.46, 0.72, 1.0),
+            friction=(1.0, 0.005, 0.0001),
+        )
 
     # Dynamic object matching WalkPickTurn (default 4cm cube, or OOD box/cylinder/sphere)
     gtype_map = {

@@ -1,9 +1,9 @@
 # SuperCoorDex ONNX Deployment Configuration (Unitree G1 29-DoF + Wuji 20-DoF Right Hand)
 # Available profiles in policy/supercoordex/model/:
-#   - supercoordex_walkpickturn_v7_unified_500.onnx (RECOMMENDED: 7/7 CPU MuJoCo sweep incl. 17ms & 33ms true 49D motor delay + 178.9deg turn)
-#   - supercoordex_walkpickturn_v7_stage3_500.onnx  (Stage-3 OOD specialist: 46.3cm nominal, 40.1cm 3x, 28.9cm 5x, 47.9cm +5cm table)
-#   - supercoordex_walkpickturn_stage3_v3_1200.onnx (Stage-3 0ms baseline: 58.7cm nominal, 179.9deg 5x OOD)
-onnx_path: "supercoordex_walkpickturn_v7_unified_500.onnx"
+#   - supercoordex_walkpickturn_v7_unified_1200.onnx (RECOMMENDED: 7/7 CPU MuJoCo S2 sweep, 95-158deg turn, 600/600 on 17ms/5x/+5cm)
+#   - supercoordex_walkpickturn_v7_unified_500.onnx  (Earlier v7 checkpoint: 178.9deg turn at 33ms delay)
+#   - supercoordex_walkpickturn_v7_stage3_750.onnx   (Stage-3 0ms specialist: 43.0cm nominal, 38.2cm 3x, 29.3cm 5x)
+onnx_path: "supercoordex_walkpickturn_v7_unified_1200.onnx"
 control_dt: 0.0166666667   # 60 Hz exact match to mjlab WalkPickTurn (decimation=4 @ 240 Hz)
 tactile_free: true         # Zero 15D fingertip_forces when real Wuji hand lacks calibrated force arrays
 max_body_slew_rad: 0.45    # Per-step safety slew-rate limit on G1 29-DoF body targets (rad/step)

@@ -35,6 +35,9 @@ def build_walkpickturn_cpu_model(
     mass_scale: float = 1.0,
     friction_scale: float = 1.0,
     table_dz: float = 0.0,
+    obj_shape: str = "box",
+    obj_size: tuple[float, float, float] = (0.02, 0.02, 0.02),
+    obj_rgba: tuple[float, float, float, float] = (0.85, 0.25, 0.20, 1.0),
 ) -> mujoco.MjModel:
     """Attach floor, static source table, dynamic 4cm cube, and exact implicit position actuators via MjSpec."""
     try:
@@ -62,16 +65,24 @@ def build_walkpickturn_cpu_model(
         friction=(1.0, 0.005, 0.0001),
     )
 
-    # Dynamic 4cm cube matching WalkPickTurn (mass 0.2 kg * mass_scale at [1.3, 0.0, 0.675 + dz])
-    cube = spec.worldbody.add_body(name="cube", pos=(1.3, 0.0, 0.675 + table_dz))
+    # Dynamic object matching WalkPickTurn (default 4cm cube, or OOD box/cylinder/sphere)
+    gtype_map = {
+        "box": mujoco.mjtGeom.mjGEOM_BOX,
+        "cylinder": mujoco.mjtGeom.mjGEOM_CYLINDER,
+        "sphere": mujoco.mjtGeom.mjGEOM_SPHERE,
+    }
+    gtype = gtype_map[obj_shape]
+    half_h = obj_size[2] if obj_shape == "box" else (obj_size[1] if obj_shape == "cylinder" else obj_size[0])
+    spawn_z = 0.655 + table_dz + half_h + 0.001
+    cube = spec.worldbody.add_body(name="cube", pos=(1.3, 0.0, spawn_z))
     fj = cube.add_freejoint()
     fj.name = "cube_joint"
     cube.add_geom(
         name="cube_geom",
-        type=mujoco.mjtGeom.mjGEOM_BOX,
-        size=(0.02, 0.02, 0.02),
+        type=gtype,
+        size=obj_size,
         mass=0.2 * mass_scale,
-        rgba=(0.85, 0.25, 0.20, 1.0),
+        rgba=obj_rgba,
         condim=4,
         friction=(1.0 * friction_scale, 0.005, 0.0001),
     )

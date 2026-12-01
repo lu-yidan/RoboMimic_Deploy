@@ -29,7 +29,7 @@ Verified CPU MuJoCo Sim-to-Sim results (`mujoco 3.2.3 + onnxruntime 1.19.2`, pur
 | OOD `3x + 0.4μ` Slip | `26.8 cm / 9.2°` (S2) | **`26.1 cm / 95.7°` (S2)** | **`38.2 cm / 94.6°` (S2)** |
 | OOD Table `+5 cm` | `28.9 cm / 9.2°` (S2) | **`24.7 cm / 131.9°` (S2, 600/600)** | **`40.6 cm / 118.5°` (S2)** |
 
-> **`v7_unified_1200` achieves a 7/7 Stage-2 sweep (`17.9–33.5 cm` lift, `95.3°–157.8°` turn, `0.26 ms/step` pure CPU ONNX) across nominal, 17 ms & 33 ms motor delay, 3x/5x heavy, 0.4μ slip, and +5 cm table regimes without tactile sensing. In 64-env GPU Warp eval under true 49D delay, it reaches `98.4%` S2 / `85.9% ≥150°` / `12.5–15.6%` S3 @ 17 ms and `87.5%` S2 / `64.1% ≥150°` / `9.4–10.9%` S3 @ 33 ms.**
+> **`v7_unified_1200` achieves a 7/7 Stage-2 sweep (`17.9–33.5 cm` lift, `95.3°–157.8°` turn, `0.26 ms/step` pure CPU ONNX) across nominal, 17 ms & 33 ms motor delay, 3x/5x heavy, 0.4μ slip, and +5 cm table regimes without tactile sensing. In 64-env GPU Warp eval under true 49D motor delay (pre-reset `termination_manager["success"]`), it achieves `51.6%` full 180° Stage-3 completion at `0 ms`, `65.6%` Stage-3 (`100.0%` S2, `0.0%` fall) at `17 ms`, and `42.2%` Stage-3 at `33 ms` (vs `0.0%` for `v5`).**
 
 Confirm before touching hardware:
 1. Survival `600/600` steps across nominal & OOD regimes with exact `SuperCoorDex.py` stage thresholds (`dist_xy < 0.60 m`, `palm_z <= obj_init_z + 0.16 m`, hand open);

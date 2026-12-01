@@ -85,3 +85,5 @@ recordings/*.mp4
 !policy/supercoordex/model/supercoordex_walkpickturn_v7_unified_1200.onnx
 !policy/supercoordex/model/supercoordex_walkpickturn_v7_stage3_750.onnx
 !policy/supercoordex/model/supercoordex_walkpickturn_v8_unified_250.onnx
+!policy/supercoordex/model/supercoordex_walkpickturn_v9_fv7_500.onnx
+!policy/supercoordex/model/supercoordex_walkpickturn_v10_250.onnx

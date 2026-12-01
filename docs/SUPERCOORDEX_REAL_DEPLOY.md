@@ -17,19 +17,19 @@ python tools/validate_supercoordex_sim2sim.py \
   --onnx policy/supercoordex/model/supercoordex_walkpickturn_s2r_1200.onnx --steps 600
 # Add --viewer to inspect interactive 3D rollout
 ```
-Verified CPU MuJoCo Sim-to-Sim results (`mujoco 3.2.3 + onnxruntime 1.19.2`, pure CPU `0.26 ms/step`, `tactile_free=True`, 600 steps):
+Verified CPU MuJoCo Sim-to-Sim results (`mujoco 3.2.3 + onnxruntime 1.19.2`, pure CPU `0.26–0.27 ms/step`, `tactile_free=True`, 600 steps):
 
-| Regime | `v5` (lift / turn) | `v7_unified_1200` (**DEFAULT**, true 49D delay) | `v7_stage3_750` (lift / turn) |
+| Regime | `v5` (lift / turn) | `v11_750` (**DEFAULT**, 0% fall 0/17/33 ms) | `v9_fv7_500` (70.3% S3 @ 17 ms) |
 | :--- | :---: | :---: | :---: |
-| Nominal (`1x`, `0 ms`) | `32.2 cm / 39.5°` (S2) | **`32.9 cm / 110.8°` (S2)** | **`43.0 cm / 108.3°` (S2, 600/600)** |
-| **Motor Delay `17 ms`** | `0.7 cm / 0.0°` (S1) | **`33.5 cm / 130.8°` (S2, 600/600)** | `0.1 cm / 0.0°` (S1) |
-| **Motor Delay `33 ms`** | `0.1 cm / 0.0°` (S1) | **`32.9 cm / 157.8°` (S2)** | `0.0 cm / 0.0°` (S1) |
-| OOD Heavy `3x` | `26.8 cm / 9.2°` (S2) | **`26.1 cm / 95.7°` (S2)** | **`38.2 cm / 94.6°` (S2)** |
-| OOD Extreme `5x` | `15.9 cm / 31.5°` (S2) | **`17.9 cm / 95.3°` (S2, 600/600)** | **`29.3 cm / 86.4°` (S2)** |
-| OOD `3x + 0.4μ` Slip | `26.8 cm / 9.2°` (S2) | **`26.1 cm / 95.7°` (S2)** | **`38.2 cm / 94.6°` (S2)** |
-| OOD Table `+5 cm` | `28.9 cm / 9.2°` (S2) | **`24.7 cm / 131.9°` (S2, 600/600)** | **`40.6 cm / 118.5°` (S2)** |
+| Nominal (`1x`, `0 ms`) | `32.2 cm / 39.5°` (S2) | **`31.1 cm / 169.4°` (S2, 600/600, 90 Nm)** | `29.8 cm / 179.5°` (S2) |
+| **Motor Delay `17 ms`** | `0.7 cm / 0.0°` (S1) | **`33.8 cm / 179.4°` (S2)** | `26.0 cm / 171.3°` (S2) |
+| **Motor Delay `33 ms`** | `0.1 cm / 0.0°` (S1) | **`31.1 cm / 142.8°` (S2, 600/600, 99 Nm)** | `24.9 cm / 177.8°` (S2) |
+| OOD Heavy `3x` | `26.8 cm / 9.2°` (S2) | **`21.3 cm / 136.1°` (S2)** | `2.3 cm / 0.0°` (S1) |
+| OOD Extreme `5x` | `15.9 cm / 31.5°` (S2) | **`12.8 cm / 113.5°` (S2, 600/600)** | `0.5 cm / 0.0°` (S1) |
+| OOD `3x + 0.4μ` Slip | `26.8 cm / 9.2°` (S2) | **`21.3 cm / 136.1°` (S2)** | `2.3 cm / 0.0°` (S1) |
+| OOD Table `+5 cm` | `28.9 cm / 9.2°` (S2) | **`23.7 cm / 178.9°` (S2, 600/600)** | `21.7 cm / 157.9°` (S2) |
 
-> **`v7_unified_1200` achieves a 7/7 Stage-2 sweep (`17.9–33.5 cm` lift, `95.3°–157.8°` turn, `0.26 ms/step` pure CPU ONNX) across nominal, 17 ms & 33 ms motor delay, 3x/5x heavy, 0.4μ slip, and +5 cm table regimes without tactile sensing. In 64-env GPU Warp eval under true 49D motor delay (pre-reset `termination_manager["success"]`), it achieves `51.6%` full 180° Stage-3 completion at `0 ms`, `65.6%` Stage-3 (`100.0%` S2, `0.0%` fall) at `17 ms`, and `42.2%` Stage-3 at `33 ms` (vs `0.0%` for `v5`).**
+> **`v11_750` (trained with true 49D motor delay and zero-drift world-model calibration) achieves `0.0%` fall across ALL 0/17/33 ms delay regimes in 64-env GPU Warp (`100.0%` S2 & `6.2%` drop @ 17 ms, `835.9` return @ 33 ms) AND a 7/7 Stage-2 sweep (`113.5°–179.4°`, `600/600` survival on 0 ms, 33 ms, 5x heavy, and +5 cm table) in independent CPU MuJoCo without tactile sensing (`0.26 ms/step`).**
 
 Confirm before touching hardware:
 1. Survival `600/600` steps across nominal & OOD regimes with exact `SuperCoorDex.py` stage thresholds (`dist_xy < 0.60 m`, `palm_z <= obj_init_z + 0.16 m`, hand open);

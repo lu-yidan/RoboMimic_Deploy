@@ -1,0 +1,49 @@
+{
+  "deployment_commit": "449600f018886bfb1f184a2687511ed75a4699dc",
+  "architecture": "aarch64",
+  "ros": "Foxy",
+  "python": "3.10",
+  "python_packages": {
+    "cyclonedds": "0.10.5",
+    "numpy": "1.24.4",
+    "onnx": "1.17.0",
+    "onnxruntime": "1.19.2",
+    "PyYAML": "6.0.3",
+    "scipy": "1.10.1",
+    "unitree_sdk2py": "1.0.1"
+  },
+  "artifacts": [
+    {
+      "path": "RoboMimic_Deploy/bridge/build/cpp_bridge_main",
+      "bytes": 3466680,
+      "sha256": "69ed845099fcd9be417966b17d18e2fe15b83c52504deb146f00c8ef54b1e4dd"
+    },
+    {
+      "path": "RoboMimic_Deploy/policy/acp/models/manifest.json",
+      "bytes": 6247,
+      "sha256": "d519470812c6060ed3c244780e4bcfd9dc7dbfc6c240bc8cff8fbf6a2e21f3c2"
+    },
+    {
+      "path": "RoboMimic_Deploy/policy/acp/models/policy.onnx",
+      "bytes": 4895466,
+      "sha256": "2a85ea0312bbdff8b681dabe659c8f9c68b1d55221c4f9ec41284dd674e310e8"
+    },
+    {
+      "path": "RoboMimic_Deploy/policy/acp/models/policy.onnx.data",
+      "bytes": 4756888,
+      "sha256": "2a832c1199fe0338e54dbfd255439c96390820a81403473e0a13b048aa9b105c"
+    },
+    {
+      "path": "acp_dlio_ws/install/direct_lidar_inertial_odometry/lib/direct_lidar_inertial_odometry/dlio_odom_node",
+      "bytes": 1787784,
+      "sha256": "4fe47b62005e2875cb81f046157bca476c6a8c04876d5c468a826fbacf56c8b0"
+    }
+  ],
+  "offline_tools": {
+    "arm_parity.py": "d55590c7be4998ec8ae4a429d949a03418b61e2b2883ca5db9757ff222ef7857",
+    "check_raw_floor.py": "f8127c522405fff437e9e99ad434152e123a818903e305c46a9eff181a12a684",
+    "loopback.xml": "e030e76a37fa455e07946db875437d5bac02f3239c406f282a3d3aa3615c1465",
+    "replay_aligned.py": "e8f5e4aaac933f13a36e9ba3ce70677b9568337cf6ebc0862591931c18060532",
+    "replay_native.py": "1a38afdc438905547b286e29c92bf23a0d970193d1be2a83820c5cbdc27b2267"
+  }
+}
